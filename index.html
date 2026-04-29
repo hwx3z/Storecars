@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX MOTORS — Supercarros</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:#050508;
+  color:#e8e4dc;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CURSOR ── */
+#cur{position:fixed;top:0;left:0;z-index:99999;pointer-events:none}
+#cur-cross{
+  position:absolute;transform:translate(-50%,-50%);
+  width:24px;height:24px;
+}
+#cur-cross::before,#cur-cross::after{
+  content:'';position:absolute;background:var(--accent);
+  transition:background 0.2s;
+}
+#cur-cross::before{width:100%;height:1px;top:50%;left:0}
+#cur-cross::after{width:1px;height:100%;left:50%;top:0}
+#cur-ring{
+  position:absolute;transform:translate(-50%,-50%);
+  width:48px;height:48px;
+  border:1px solid rgba(255,60,0,0.4);
+  border-radius:50%;
+  transition:width 0.3s,height 0.3s,border-color 0.3s;
+}
+body.hov #cur-ring{width:72px;height:72px;border-color:var(--accent)}
+
+/* ── VARIABLES ── */
+:root{
+  --accent:#FF3C00;
+  --accent2:#FFB800;
+  --dark:#050508;
+  --dark2:#0a0a10;
+  --dark3:#111118;
+  --surface:#16161f;
+  --border:rgba(255,60,0,0.2);
+  --text:#e8e4dc;
+  --muted:#6a6670;
+  --mono:'Share Tech Mono',monospace;
+}
+
+/* ── NOISE OVERLAY ── */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.35;mix-blend-mode:overlay;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4rem;height:70px;
+  background:linear-gradient(to bottom,rgba(5,5,8,0.95),transparent);
+  border-bottom:0.5px solid rgba(255,60,0,0.1);
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28px;letter-spacing:6px;color:var(--text);
+  text-decoration:none;display:flex;align-items:center;gap:12px;
+}
+.logo-accent{color:var(--accent)}
+.nav-links{display:flex;gap:2.5rem}
+.nav-links a{
+  font-size:12px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;font-weight:600;
+  transition:color 0.2s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;
+  background:var(--accent);transition:width 0.3s;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  padding:10px 22px;border:1px solid var(--accent);
+  font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;color:var(--accent);
+  background:transparent;cursor:none;
+  transition:background 0.2s,color 0.2s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.nav-cta:hover{background:var(--accent);color:#000}
+
+/* ── HERO ── */
+.hero{
+  height:100vh;scroll-snap-align:start;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 80% at 70% 50%, rgba(255,60,0,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(255,184,0,0.04) 0%, transparent 50%),
+    linear-gradient(135deg, #050508 0%, #0d0d14 50%, #050508 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,60,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,60,0,0.05) 1px, transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+}
+.hero-scanlines{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+.hero-content{position:relative;z-index:2;padding:0 4rem;max-width:700px}
+.hero-tag{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  letter-spacing:4px;text-transform:uppercase;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:12px;
+  animation:fadeUp 0.6s ease both;
+}
+.hero-tag::before{content:'';width:30px;height:1px;background:var(--accent)}
+.hero-num{
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+  margin-bottom:1rem;animation:fadeUp 0.6s 0.05s ease both;
+}
+h1.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(72px,10vw,140px);line-height:0.88;
+  letter-spacing:2px;margin-bottom:2rem;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+.hero-title .line2{color:var(--accent);display:block}
+.hero-title .line3{
+  -webkit-text-stroke:1px rgba(232,228,220,0.3);
+  color:transparent;display:block;
+}
+.hero-sub{
+  font-size:15px;line-height:1.7;color:var(--muted);
+  max-width:480px;margin-bottom:2.5rem;font-weight:400;
+  animation:fadeUp 0.6s 0.15s ease both;
+}
+.hero-btns{display:flex;gap:16px;animation:fadeUp 0.6s 0.2s ease both}
+.btn-primary{
+  padding:14px 36px;background:var(--accent);color:#000;
+  font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;border:none;cursor:none;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  transition:background 0.2s,transform 0.1s;
+}
+.btn-primary:hover{background:#ff5520;transform:translateY(-1px)}
+.btn-ghost{
+  padding:14px 36px;background:transparent;color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;border:1px solid var(--border);
+  cursor:none;transition:border-color 0.2s,color 0.2s;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Hero car SVG */
+.hero-car-wrap{
+  position:absolute;right:-4rem;top:50%;transform:translateY(-50%);
+  width:55%;max-width:800px;
+  animation:heroCarIn 1s 0.3s cubic-bezier(0.25,0.46,0.45,0.94) both;
+}
+@keyframes heroCarIn{from{opacity:0;transform:translateY(-50%) translateX(80px)}to{opacity:1;transform:translateY(-50%) translateX(0)}}
+.hero-car-glow{
+  position:absolute;bottom:-20px;left:10%;right:10%;height:60px;
+  background:radial-gradient(ellipse,rgba(255,60,0,0.35),transparent 70%);
+  filter:blur(20px);
+}
+
+/* Scroll indicator */
+.scroll-ind{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted);
+  animation:fadeIn 1s 1s ease both;
+}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollAnim 1.5s ease infinite}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* HUD elements */
+.hud-corner{
+  position:absolute;width:60px;height:60px;
+  border-color:rgba(255,60,0,0.3);border-style:solid;
+}
+.hud-tl{top:1.5rem;left:1.5rem;border-width:1px 0 0 1px}
+.hud-tr{top:1.5rem;right:1.5rem;border-width:1px 1px 0 0}
+.hud-bl{bottom:1.5rem;left:1.5rem;border-width:0 0 1px 1px}
+.hud-br{bottom:1.5rem;right:1.5rem;border-width:0 1px 1px 0}
+.hud-stat{
+  position:absolute;font-family:var(--mono);font-size:9px;
+  color:rgba(255,60,0,0.5);letter-spacing:2px;
+}
+.hud-s1{top:2rem;right:6rem}
+.hud-s2{bottom:2rem;left:6rem}
+
+/* ── CARS SECTION ── */
+.cars-section{padding:8rem 4rem 6rem;scroll-snap-align:start}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4rem}
+.sec-label{
+  font-family:var(--mono);font-size:10px;color:var(--accent);
+  letter-spacing:4px;text-transform:uppercase;margin-bottom:10px;
+}
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(40px,5vw,64px);letter-spacing:2px;line-height:0.9;
+}
+.sec-count{
+  font-family:'Bebas Neue',sans-serif;font-size:100px;
+  color:rgba(255,255,255,0.04);line-height:1;
+}
+
+/* Car cards */
+.cars-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-bottom:2px}
+.car-card{
+  position:relative;overflow:hidden;background:var(--dark2);
+  cursor:none;height:480px;
+  transition:flex 0.5s;
+}
+.car-card::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to top,rgba(5,5,8,0.95) 0%,rgba(5,5,8,0.3) 50%,transparent 100%);
+  transition:opacity 0.4s;
+}
+.car-card:hover::before{opacity:0.6}
+.car-card-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.car-card:hover .car-card-bg{transform:scale(1.04)}
+.car-accent-line{
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s ease;z-index:5;
+}
+.car-card:hover .car-accent-line{transform:scaleX(1)}
+
+.car-info{
+  position:absolute;bottom:0;left:0;right:0;padding:2rem;z-index:2;
+}
+.car-brand{
+  font-family:var(--mono);font-size:10px;letter-spacing:4px;
+  text-transform:uppercase;margin-bottom:6px;font-weight:400;
+}
+.car-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:48px;line-height:0.9;letter-spacing:1px;margin-bottom:12px;
+}
+.car-specs{display:flex;gap:2rem;margin-bottom:1.5rem}
+.spec{display:flex;flex-direction:column;gap:2px}
+.spec-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);line-height:1}
+.spec-unit{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px}
+.spec-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.car-price{
+  font-family:var(--mono);font-size:12px;color:var(--accent2);
+  letter-spacing:2px;margin-bottom:1.5rem;
+}
+.car-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 20px;border:1px solid rgba(255,60,0,0.4);
+  font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;color:var(--text);background:transparent;
+  cursor:none;transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  opacity:0;transform:translateY(10px);
+  transition:opacity 0.3s,transform 0.3s,background 0.2s,border-color 0.2s;
+}
+.car-card:hover .car-btn{opacity:1;transform:translateY(0)}
+.car-btn:hover{background:var(--accent);border-color:var(--accent);color:#000}
+.car-btn-arrow{transition:transform 0.2s}
+.car-btn:hover .car-btn-arrow{transform:translateX(4px)}
+
+/* Top card spans full width */
+.car-card.featured{grid-column:1/-1;height:560px}
+
+/* Card number */
+.card-num{
+  position:absolute;top:1.5rem;right:1.5rem;z-index:3;
+  font-family:'Bebas Neue',sans-serif;font-size:80px;
+  color:rgba(255,255,255,0.04);line-height:1;pointer-events:none;
+}
+.card-tag{
+  position:absolute;top:1.5rem;left:1.5rem;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;
+  padding:6px 10px;border:1px solid;text-transform:uppercase;font-weight:700;
+}
+
+/* ── SPECS SECTION ── */
+.specs-section{
+  padding:6rem 4rem;
+  background:var(--dark2);
+  border-top:0.5px solid rgba(255,60,0,0.1);
+  scroll-snap-align:start;
+}
+.specs-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;border-left:0.5px solid rgba(255,60,0,0.1);
+  border-top:0.5px solid rgba(255,60,0,0.1);
+}
+.spec-block{
+  padding:2.5rem 2rem;
+  border-right:0.5px solid rgba(255,60,0,0.1);
+  border-bottom:0.5px solid rgba(255,60,0,0.1);
+  position:relative;overflow:hidden;
+  transition:background 0.3s;
+}
+.spec-block:hover{background:rgba(255,60,0,0.03)}
+.spec-block::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  transform:scaleX(0);transition:transform 0.4s;
+}
+.spec-block:hover::after{transform:scaleX(1)}
+.sb-icon{font-size:28px;margin-bottom:1rem;opacity:0.7}
+.sb-val{
+  font-family:'Bebas Neue',sans-serif;font-size:52px;
+  color:var(--accent);line-height:1;margin-bottom:4px;
+}
+.sb-unit{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px}
+.sb-label{font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:1px;text-transform:uppercase;font-weight:500}
+
+/* ── COMPARE ── */
+.compare-section{padding:6rem 4rem;scroll-snap-align:start}
+.compare-table{width:100%;border-collapse:collapse;margin-top:3rem}
+.compare-table th{
+  font-family:var(--mono);font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;padding:1rem 1.5rem;
+  border-bottom:1px solid rgba(255,60,0,0.2);
+  text-align:left;color:var(--muted);font-weight:400;
+}
+.compare-table th.car-col{color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px}
+.compare-table td{
+  padding:1rem 1.5rem;
+  border-bottom:0.5px solid rgba(255,255,255,0.04);
+  font-size:14px;font-weight:500;color:var(--muted);
+  transition:background 0.2s;
+}
+.compare-table tr:hover td{background:rgba(255,60,0,0.03)}
+.compare-table td.highlight{color:var(--accent2);font-weight:700;font-family:var(--mono)}
+.compare-table td.best{color:var(--accent);font-weight:700}
+
+/* ── MARQUEE ── */
+.marquee-section{
+  padding:1.5rem 0;overflow:hidden;
+  border-top:0.5px solid rgba(255,60,0,0.15);
+  border-bottom:0.5px solid rgba(255,60,0,0.15);
+  background:var(--dark3);
+}
+.marquee-track{display:flex;width:max-content;animation:marq 30s linear infinite}
+.marquee-item{
+  display:flex;align-items:center;gap:16px;padding:0 2rem;
+  font-family:var(--mono);font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;
+}
+.marquee-sep{color:var(--accent);font-size:14px}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(5,5,8,0.95);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s;
+  backdrop-filter:blur(8px);
+  overflow-y:auto;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:4rem 2rem;
+}
+.modal-content{
+  max-width:960px;width:100%;
+  background:var(--dark2);
+  border:0.5px solid rgba(255,60,0,0.2);
+  position:relative;
+  animation:modalIn 0.4s cubic-bezier(0.25,0.46,0.45,0.94) both;
+}
+@keyframes modalIn{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{
+  position:absolute;top:1.5rem;right:1.5rem;
+  font-size:24px;background:none;border:none;color:var(--muted);
+  cursor:none;transition:color 0.2s;line-height:1;font-family:'Rajdhani',sans-serif;
+}
+.modal-close:hover{color:var(--accent)}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr}
+.modal-visual{
+  display:flex;align-items:center;justify-content:center;
+  min-height:400px;position:relative;overflow:hidden;
+}
+.modal-info{padding:3rem 2.5rem}
+.modal-brand{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin-bottom:8px}
+.modal-name{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:0.9;margin-bottom:1.5rem}
+.modal-desc{font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:2rem;font-weight:400}
+.modal-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.ms{padding:1rem;background:var(--surface);border:0.5px solid rgba(255,60,0,0.15)}
+.ms-val{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--accent);line-height:1}
+.ms-unit{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:2px}
+.ms-label{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase}
+.modal-price-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.modal-price{font-family:var(--mono);font-size:16px;color:var(--accent2);letter-spacing:2px}
+.modal-cta{
+  padding:14px 28px;background:var(--accent);color:#000;
+  font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;border:none;cursor:none;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:background 0.2s;
+}
+.modal-cta:hover{background:#ff5520}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--dark3);
+  border-top:0.5px solid rgba(255,60,0,0.15);
+  padding:4rem;
+  scroll-snap-align:start;
+}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:3rem;gap:3rem;flex-wrap:wrap;
+}
+.footer-brand-name{
+  font-family:'Bebas Neue',sans-serif;font-size:36px;
+  letter-spacing:8px;margin-bottom:8px;
+}
+.footer-brand-sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase}
+.footer-links-col{display:flex;flex-direction:column;gap:10px}
+.footer-col-title{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.footer-links-col a{font-size:13px;color:var(--muted);text-decoration:none;letter-spacing:1px;transition:color 0.2s}
+.footer-links-col a:hover{color:var(--text)}
+.footer-bottom{
+  border-top:0.5px solid rgba(255,255,255,0.06);
+  padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;
+}
+.footer-copy{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--surface);border:0.5px solid rgba(255,60,0,0.4);
+  padding:12px 24px;font-family:var(--mono);font-size:11px;letter-spacing:2px;
+  z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* responsive */
+@media(max-width:860px){
+  .cars-grid{grid-template-columns:1fr}
+  .car-card.featured{grid-column:auto}
+  nav{padding:0 1.5rem}
+  .nav-links{display:none}
+  .hero-car-wrap{display:none}
+  .modal-grid{grid-template-columns:1fr}
+  .specs-grid{grid-template-columns:repeat(2,1fr)}
+  .cars-section,.compare-section,.specs-section{padding:4rem 1.5rem}
+  .hero-content{padding:0 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur"><div id="cur-cross"></div><div id="cur-ring"></div></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-content" id="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕ FECHAR</button>
+      <div class="modal-grid">
+        <div class="modal-visual" id="modal-visual"></div>
+        <div class="modal-info">
+          <div class="modal-brand" id="modal-brand"></div>
+          <div class="modal-name" id="modal-name"></div>
+          <div class="modal-desc" id="modal-desc"></div>
+          <div class="modal-specs" id="modal-specs"></div>
+          <div class="modal-price-row">
+            <div class="modal-price" id="modal-price"></div>
+            <button class="modal-cta" onclick="toast('Contato de vendas em breve! 🏎️')">Solicitar Test Drive →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo"><span class="logo-accent">▲</span> APEX MOTORS</a>
+  <div class="nav-links">
+    <a href="#carros">Carros</a>
+    <a href="#specs">Especificações</a>
+    <a href="#compare">Comparar</a>
+    <a href="#">Contato</a>
+  </div>
+  <button class="nav-cta" onclick="toast('Agendamento disponível em breve!')">Test Drive</button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-scanlines"></div>
+  <div class="hud-corner hud-tl"></div>
+  <div class="hud-corner hud-tr"></div>
+  <div class="hud-corner hud-bl"></div>
+  <div class="hud-corner hud-br"></div>
+  <div class="hud-stat hud-s1" id="hud-s1">SYS // ONLINE</div>
+  <div class="hud-stat hud-s2" id="hud-s2">LAT: -23.5505 // LON: -46.6333</div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Sistema de Alta Performance</div>
+    <div class="hero-num">// 04 VEÍCULOS SELECIONADOS</div>
+    <h1 class="hero-title">
+      SINTA A<span class="line2">ADRENALINA</span><span class="line3">REAL</span>
+    </h1>
+    <p class="hero-sub">Os supercarros mais icônicos do mundo reunidos em um só lugar. Velocidade, design e engenharia no seu estado mais puro.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('carros').scrollIntoView({behavior:'smooth'})">Ver Coleção</button>
+      <button class="btn-ghost" onclick="document.getElementById('compare').scrollIntoView({behavior:'smooth'})">Comparar Modelos</button>
+    </div>
+  </div>
+
+  <!-- Hero car SVG (Porsche 911 silhouette) -->
+  <div class="hero-car-wrap">
+    <svg viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="carGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#c0392b"/>
+          <stop offset="40%" stop-color="#e74c3c"/>
+          <stop offset="100%" stop-color="#8b1a1a"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1a2a3a" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#0a1520" stop-opacity="0.7"/>
+        </linearGradient>
+        <linearGradient id="wheelGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%" id="wg" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stop-color="#2a2a2a"/>
+          <stop offset="100%" stop-color="#0a0a0a"/>
+        </linearGradient>
+        <radialGradient id="groundGlow" cx="50%" cy="0%" r="50%">
+          <stop offset="0%" stop-color="#FF3C00" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Ground glow -->
+      <ellipse cx="410" cy="390" rx="340" ry="18" fill="url(#groundGlow)" opacity="0.6"/>
+
+      <!-- Shadow -->
+      <ellipse cx="410" cy="375" rx="300" ry="12" fill="rgba(0,0,0,0.5)"/>
+
+      <!-- Body — Porsche 911 style -->
+      <!-- Main body -->
+      <path d="M80 310 Q80 260 120 240 Q180 215 260 210 Q320 190 390 180 Q460 170 530 178 Q580 184 620 200 Q660 215 690 240 Q720 260 730 290 Q735 310 730 320 L80 320 Z" fill="url(#carGrad)"/>
+
+      <!-- Roof / cabin -->
+      <path d="M260 210 Q310 170 380 155 Q440 142 500 145 Q545 148 580 162 Q610 175 620 200 L530 178 Q460 170 390 180 Q320 190 260 210 Z" fill="url(#carGrad)" filter="url(#glow)"/>
+
+      <!-- Windshield -->
+      <path d="M272 208 Q330 168 400 155 Q455 145 505 148 Q540 151 565 165 Q580 175 582 196 Q560 190 530 183 Q470 175 400 177 Q340 180 290 200 Z" fill="url(#glassGrad)"/>
+      <!-- Windshield highlight -->
+      <path d="M290 200 Q350 175 415 168 Q460 163 500 166" stroke="rgba(100,180,255,0.25)" stroke-width="2" fill="none"/>
+
+      <!-- Rear window -->
+      <path d="M565 165 Q595 178 612 200 L582 196 Q580 175 565 165 Z" fill="url(#glassGrad)"/>
+
+      <!-- Side window -->
+      <path d="M272 208 Q280 202 295 198 Q320 192 345 192 L355 204 Q335 204 310 207 Q290 210 272 208 Z" fill="url(#glassGrad)"/>
+
+      <!-- Door lines -->
+      <path d="M290 210 L350 210 Q350 310 340 315 L295 315 Q285 310 285 290 Z" fill="rgba(0,0,0,0.2)" stroke="rgba(255,60,0,0.2)" stroke-width="0.5"/>
+      <path d="M355 210 L530 210 Q535 260 535 315 L345 315 Q348 260 355 210 Z" fill="rgba(0,0,0,0.1)" stroke="rgba(255,60,0,0.2)" stroke-width="0.5"/>
+
+      <!-- Door handle (front) -->
+      <rect x="305" y="258" width="28" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+      <!-- Door handle (rear) -->
+      <rect x="450" y="258" width="28" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+
+      <!-- Hood -->
+      <path d="M530 178 Q600 188 650 215 Q690 235 710 265 L690 255 Q660 232 620 218 Q575 204 530 200 Z" fill="rgba(255,60,0,0.15)" stroke="rgba(255,60,0,0.3)" stroke-width="0.5"/>
+
+      <!-- Front bumper -->
+      <path d="M700 280 Q730 285 745 300 Q748 310 745 320 L700 320 Z" fill="url(#carGrad)"/>
+      <!-- Front splitter -->
+      <path d="M700 320 L760 322 Q762 328 755 330 L698 328 Z" fill="#111"/>
+      <!-- Front intake -->
+      <ellipse cx="732" cy="305" rx="15" ry="8" fill="#080808" stroke="rgba(255,60,0,0.4)" stroke-width="1"/>
+
+      <!-- Headlight (right) -->
+      <path d="M705 272 Q722 270 736 278 Q738 288 730 292 Q714 292 704 284 Z" fill="#0a1520" stroke="rgba(255,60,0,0.6)" stroke-width="1"/>
+      <path d="M708 276 Q722 274 733 281 Q734 287 728 289 Q715 289 707 282 Z" fill="#ffeedd" opacity="0.1"/>
+      <!-- DRL strip -->
+      <path d="M706 272 Q724 269 738 276" stroke="rgba(255,200,100,0.7)" stroke-width="2" fill="none" filter="url(#glow)"/>
+
+      <!-- Rear -->
+      <path d="M80 310 Q82 280 95 265 Q110 252 130 248 L140 320 Z" fill="url(#carGrad)"/>
+      <!-- Rear light -->
+      <path d="M88 280 Q100 272 118 272 L122 300 Q106 304 90 300 Z" fill="#0a0508" stroke="rgba(255,60,0,0.8)" stroke-width="1"/>
+      <path d="M90 278 Q104 273 118 274" stroke="rgba(255,40,0,0.9)" stroke-width="2.5" fill="none" filter="url(#glow)"/>
+
+      <!-- Rear diffuser -->
+      <path d="M80 320 L148 320 L145 332 Q112 334 82 330 Z" fill="#0a0a0a"/>
+
+      <!-- Spoiler -->
+      <rect x="105" y="238" width="90" height="6" rx="2" fill="rgba(180,30,10,0.8)" stroke="rgba(255,60,0,0.3)" stroke-width="0.5"/>
+      <rect x="108" y="230" width="6" height="14" rx="1" fill="rgba(180,30,10,0.6)"/>
+      <rect x="181" y="230" width="6" height="14" rx="1" fill="rgba(180,30,10,0.6)"/>
+
+      <!-- Mirrors -->
+      <path d="M268 212 Q260 210 252 214 L255 224 Q264 220 271 220 Z" fill="url(#carGrad)"/>
+
+      <!-- Wheels -->
+      <!-- Rear wheel -->
+      <circle cx="190" cy="338" r="62" fill="#0a0a0a" stroke="rgba(255,60,0,0.15)" stroke-width="1"/>
+      <circle cx="190" cy="338" r="52" fill="url(#wg)"/>
+      <circle cx="190" cy="338" r="48" fill="none" stroke="rgba(255,60,0,0.4)" stroke-width="1"/>
+      <!-- Spokes rear -->
+      <g stroke="rgba(200,200,200,0.2)" stroke-width="3" stroke-linecap="round">
+        <line x1="190" y1="290" x2="190" y2="386"/>
+        <line x1="142" y1="338" x2="238" y2="338"/>
+        <line x1="156" y1="304" x2="224" y2="372"/>
+        <line x1="224" y1="304" x2="156" y2="372"/>
+        <line x1="148" y1="318" x2="232" y2="358"/>
+        <line x1="232" y1="318" x2="148" y2="358"/>
+      </g>
+      <circle cx="190" cy="338" r="18" fill="#1a1a1a" stroke="rgba(255,60,0,0.5)" stroke-width="1.5"/>
+      <circle cx="190" cy="338" r="8" fill="rgba(255,60,0,0.3)"/>
+      <!-- Brake disc glow -->
+      <circle cx="190" cy="338" r="22" fill="none" stroke="rgba(255,100,0,0.15)" stroke-width="4"/>
+
+      <!-- Front wheel -->
+      <circle cx="620" cy="338" r="62" fill="#0a0a0a" stroke="rgba(255,60,0,0.15)" stroke-width="1"/>
+      <circle cx="620" cy="338" r="52" fill="url(#wg)"/>
+      <circle cx="620" cy="338" r="48" fill="none" stroke="rgba(255,60,0,0.4)" stroke-width="1"/>
+      <g stroke="rgba(200,200,200,0.2)" stroke-width="3" stroke-linecap="round">
+        <line x1="620" y1="290" x2="620" y2="386"/>
+        <line x1="572" y1="338" x2="668" y2="338"/>
+        <line x1="586" y1="304" x2="654" y2="372"/>
+        <line x1="654" y1="304" x2="586" y2="372"/>
+        <line x1="578" y1="318" x2="662" y2="358"/>
+        <line x1="662" y1="318" x2="578" y2="358"/>
+      </g>
+      <circle cx="620" cy="338" r="18" fill="#1a1a1a" stroke="rgba(255,60,0,0.5)" stroke-width="1.5"/>
+      <circle cx="620" cy="338" r="8" fill="rgba(255,60,0,0.3)"/>
+      <circle cx="620" cy="338" r="22" fill="none" stroke="rgba(255,100,0,0.15)" stroke-width="4"/>
+
+      <!-- Side skirt -->
+      <path d="M148 318 L560 318 Q580 320 590 325 L600 330 L140 330 Q140 325 148 318 Z" fill="rgba(0,0,0,0.5)" stroke="rgba(255,60,0,0.2)" stroke-width="0.5"/>
+
+      <!-- Speed lines (motion blur effect) -->
+      <g opacity="0.15" stroke="rgba(255,60,0,0.6)" stroke-width="1">
+        <line x1="0" y1="250" x2="60" y2="250"/>
+        <line x1="0" y1="265" x2="40" y2="265"/>
+        <line x1="0" y1="280" x2="70" y2="280"/>
+        <line x1="0" y1="295" x2="30" y2="295"/>
+      </g>
+
+      <!-- Roof detail line -->
+      <path d="M290 158 Q380 148 500 150 Q545 151 570 162" stroke="rgba(255,60,0,0.2)" stroke-width="0.5" fill="none"/>
+    </svg>
+    <div class="hero-car-glow"></div>
+  </div>
+
+  <div class="scroll-ind">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<!-- Cars Section -->
+<section class="cars-section" id="carros">
+  <div class="section-header">
+    <div>
+      <div class="sec-label">// Coleção 2025</div>
+      <div class="sec-title">OS MAIS<br>ICÔNICOS</div>
+    </div>
+    <div class="sec-count">04</div>
+  </div>
+  <div class="cars-grid" id="cars-grid"></div>
+</section>
+
+<!-- Specs Section -->
+<section class="specs-section" id="specs">
+  <div class="section-header" style="margin-bottom:3rem">
+    <div>
+      <div class="sec-label">// Números que importam</div>
+      <div class="sec-title">PERFORMANCE<br>EXTREMA</div>
+    </div>
+  </div>
+  <div class="specs-grid">
+    <div class="spec-block"><div class="sb-icon">⚡</div><div class="sb-val">1001</div><div class="sb-unit">CV</div><div class="sb-label">Potência Máxima (Huracán STO)</div></div>
+    <div class="spec-block"><div class="sb-icon">🏁</div><div class="sb-val">2.5</div><div class="sb-unit">SEGUNDOS</div><div class="sb-label">0–100 km/h mais rápido</div></div>
+    <div class="spec-block"><div class="sb-icon">🔥</div><div class="sb-val">351</div><div class="sb-unit">KM/H</div><div class="sb-label">Velocidade Máxima (Ferrari)</div></div>
+    <div class="spec-block"><div class="sb-icon">🏆</div><div class="sb-val">4</div><div class="sb-unit">MARCAS</div><div class="sb-label">Lendas da Indústria</div></div>
+  </div>
+</section>
+
+<!-- Compare Section -->
+<section class="compare-section" id="compare">
+  <div class="section-header" style="flex-direction:column;align-items:flex-start;gap:1rem">
+    <div>
+      <div class="sec-label">// Análise técnica</div>
+      <div class="sec-title">COMPARE<br>OS MODELOS</div>
+    </div>
+  </div>
+  <table class="compare-table" id="compare-table"></table>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">APEX MOTORS</div>
+      <div class="footer-brand-sub">// Performance sem compromisso</div>
+    </div>
+    <div class="footer-links-col">
+      <div class="footer-col-title">Modelos</div>
+      <a href="#">Porsche 911 GT3</a>
+      <a href="#">Ferrari SF90</a>
+      <a href="#">Golf GTI Clubsport</a>
+      <a href="#">Lamborghini Huracán</a>
+    </div>
+    <div class="footer-links-col">
+      <div class="footer-col-title">Serviços</div>
+      <a href="#">Test Drive</a>
+      <a href="#">Financiamento</a>
+      <a href="#">Revisão</a>
+      <a href="#">Seguro Premium</a>
+    </div>
+    <div class="footer-links-col">
+      <div class="footer-col-title">Contato</div>
+      <a href="#">São Paulo, SP</a>
+      <a href="#">+55 11 9000-0000</a>
+      <a href="#">apex@motors.com</a>
+      <a href="#">Instagram</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 APEX MOTORS // TODOS OS DIREITOS RESERVADOS</div>
+    <div class="footer-copy">MADE WITH ♥ NO BRASIL</div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const CARS = [
+  {
+    id:'porsche', brand:'Porsche', model:'911 GT3 RS', year:'2025',
+    price:'R$ 2.890.000', tag:'LENDA', tagCls:'rgba(255,184,0,1)',
+    bgColor:'linear-gradient(135deg,#1a1008 0%,#2d1e08 50%,#0d0a05 100%)',
+    accentColor:'#FFB800', accentBg:'rgba(255,184,0,0.12)',
+    specs:{cv:'525',accel:'3.2s',vmax:'296 km/h',motor:'4.0L Flat-6'},
+    desc:'O GT3 RS é a expressão máxima da filosofia Porsche: um carro de pista tornado legal para a rua. Com aerodynamica ativa, motor atmosférico de 525 cv e tração traseira pura, é o favorito dos puristas.',
+    modalSpecs:[{v:'525',u:'CV',l:'Potência'},{v:'3.2',u:'s',l:'0–100 km/h'},{v:'296',u:'km/h',l:'Vel. Máx.'}],
+    featured: false,
+    svgColor:'#FFB800', bodyColor:'#c8961e', darkColor:'#7a5c0e',
+  },
+  {
+    id:'ferrari', brand:'Ferrari', model:'SF90 Stradale', year:'2025',
+    price:'R$ 5.400.000', tag:'EXCLUSIVO', tagCls:'rgba(220,30,30,1)',
+    bgColor:'linear-gradient(135deg,#1a0808 0%,#2d0c0c 50%,#0d0505 100%)',
+    accentColor:'#FF2020', accentBg:'rgba(255,32,32,0.12)',
+    specs:{cv:'1000',accel:'2.5s',vmax:'340 km/h',motor:'V8 Híbrido PHEV'},
+    desc:'A Ferrari mais poderosa da história. O SF90 combina um V8 turbo de 780 cv com três motores elétricos, somando 1.000 cv em um carro que faz 0-100 em 2.5 segundos. Tecnologia de F1 para a rua.',
+    modalSpecs:[{v:'1000',u:'CV',l:'Potência'},{v:'2.5',u:'s',l:'0–100 km/h'},{v:'340',u:'km/h',l:'Vel. Máx.'}],
+    featured: true,
+    svgColor:'#FF2020', bodyColor:'#cc1010', darkColor:'#880000',
+  },
+  {
+    id:'golf', brand:'Volkswagen', model:'Golf GTI Clubsport 45', year:'2025',
+    price:'R$ 420.000', tag:'HOT HATCH', tagCls:'rgba(80,140,220,1)',
+    bgColor:'linear-gradient(135deg,#08101a 0%,#0c182a 50%,#050810 100%)',
+    accentColor:'#3A8FFF', accentBg:'rgba(58,143,255,0.12)',
+    specs:{cv:'300',accel:'5.6s',vmax:'250 km/h',motor:'2.0L TSI'},
+    desc:'O GTI que começou tudo. Na versão Clubsport 45 — edição especial de aniversário — 300 cv de um 2.0 TSI refinado entregam o hot hatch definitivo. Cotidiano, acessível e incrivelmente divertido.',
+    modalSpecs:[{v:'300',u:'CV',l:'Potência'},{v:'5.6',u:'s',l:'0–100 km/h'},{v:'250',u:'km/h',l:'Vel. Máx.'}],
+    featured: false,
+    svgColor:'#3A8FFF', bodyColor:'#2266cc', darkColor:'#113a7a',
+  },
+  {
+    id:'lambo', brand:'Lamborghini', model:'Huracán STO', year:'2025',
+    price:'R$ 4.150.000', tag:'ESTREMO', tagCls:'rgba(220,180,0,1)',
+    bgColor:'linear-gradient(135deg,#1a1500 0%,#2d2400 50%,#0d0d00 100%)',
+    accentColor:'#E6C800', accentBg:'rgba(230,200,0,0.12)',
+    specs:{cv:'640',accel:'3.0s',vmax:'310 km/h',motor:'5.2L V10 Atm.'},
+    desc:'Super Trofeo Omologata — nascido nas pistas de corrida. O V10 atmosférico de 640 cv é um dos últimos de sua espécie. Com 70% dos componentes desenvolvidos para competição, é pura brutalidade italiana.',
+    modalSpecs:[{v:'640',u:'CV',l:'Potência'},{v:'3.0',u:'s',l:'0–100 km/h'},{v:'310',u:'km/h',l:'Vel. Máx.'}],
+    featured: false,
+    svgColor:'#E6C800', bodyColor:'#c8a800', darkColor:'#7a6500',
+  },
+];
+
+// ── RENDER CARS ──
+function makeSVG(car) {
+  const c = car.svgColor, b = car.bodyColor, d = car.darkColor;
+  if (car.id === 'ferrari') {
+    return `<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;padding:20px">
+      <defs>
+        <linearGradient id="fg${car.id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${d}"/></linearGradient>
+        <radialGradient id="fglow${car.id}"><stop offset="0%" stop-color="${c}" stop-opacity="0.3"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      </defs>
+      <ellipse cx="350" cy="330" rx="290" ry="14" fill="url(#fglow${car.id})" opacity="0.5"/>
+      <!-- Ferrari SF90 low mid-engine body -->
+      <path d="M90 265 Q95 235 130 220 Q180 200 260 195 Q320 188 400 185 Q480 182 550 190 Q600 196 630 215 Q655 232 665 258 Q668 268 665 278 L90 278 Z" fill="url(#fg${car.id})"/>
+      <!-- Roof very low -->
+      <path d="M270 195 Q330 165 410 158 Q470 153 520 158 Q558 162 575 178 Q590 192 590 210 L550 190 Q480 182 400 185 Q320 188 270 195 Z" fill="url(#fg${car.id})"/>
+      <!-- Windshield -->
+      <path d="M278 194 Q345 164 418 158 Q470 154 520 159 Q555 163 568 178 L550 190 Q480 183 400 185 Q330 188 285 200 Z" fill="#0d1f2d" opacity="0.85"/>
+      <path d="M290 197 Q358 170 425 162 Q472 158 518 163" stroke="rgba(100,200,255,0.2)" stroke-width="1.5" fill="none"/>
+      <!-- Low slung side -->
+      <path d="M280 196 Q265 208 255 225 L260 278 L290 278 L290 205 Z" fill="#0d1520" opacity="0.7" stroke="rgba(255,32,32,0.2)" stroke-width="0.5"/>
+      <path d="M295 196 L540 193 L545 278 L290 278 Z" fill="rgba(0,0,0,0.1)" stroke="rgba(255,32,32,0.15)" stroke-width="0.5"/>
+      <!-- Door handle -->
+      <rect x="370" y="235" width="32" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>
+      <!-- NACA duct -->
+      <path d="M450 230 Q460 225 480 228 Q475 238 462 240 Q450 238 450 230 Z" fill="#0a0505" stroke="rgba(255,32,32,0.4)" stroke-width="0.5"/>
+      <!-- Front nose very low -->
+      <path d="M635 248 Q660 255 672 268 Q675 278 670 285 L635 285 Z" fill="url(#fg${car.id})"/>
+      <path d="M638 278 L680 280 Q683 287 676 290 L636 288 Z" fill="#0a0a0a"/>
+      <!-- Front splitter aggressive -->
+      <path d="M640 284 L690 287 Q695 292 688 295 L638 292 Z" fill="#050505"/>
+      <!-- Headlight SF90 slim -->
+      <path d="M638 248 Q656 244 670 252 Q672 262 665 265 Q650 265 638 257 Z" fill="#060c14" stroke="${c}" stroke-width="0.8"/>
+      <path d="M640 250 Q658 246 669 253" stroke="rgba(255,220,180,0.8)" stroke-width="1.5" fill="none"/>
+      <path d="M640 256 Q658 252 668 258" stroke="${c}" stroke-width="1" fill="none" opacity="0.6"/>
+      <!-- Tail light thin strip -->
+      <path d="M90 262 L108 258 L112 272 L92 274 Z" fill="#050208" stroke="${c}" stroke-width="0.8"/>
+      <path d="M92 260 Q104 256 111 264" stroke="${c}" stroke-width="2" fill="none" opacity="0.9"/>
+      <!-- Rear diffuser -->
+      <path d="M88 278 L150 278 L148 292 Q118 295 90 292 Z" fill="#0a0a0a"/>
+      <!-- Engine cover vents -->
+      <path d="M155 220 L200 218 L200 226 L155 228 Z" fill="rgba(0,0,0,0.4)" stroke="rgba(255,32,32,0.2)" stroke-width="0.5"/>
+      <path d="M158 222 L197 221" stroke="rgba(255,32,32,0.3)" stroke-width="0.5"/>
+      <!-- Rear spoiler active -->
+      <rect x="92" y="210" width="110" height="5" rx="1.5" fill="${b}" stroke="rgba(255,32,32,0.3)" stroke-width="0.5"/>
+      <rect x="96" y="204" width="5" height="12" rx="1" fill="${d}"/>
+      <rect x="193" y="204" width="5" height="12" rx="1" fill="${d}"/>
+      <!-- Mirror -->
+      <path d="M265 207 Q257 205 250 209 L253 219 Q261 215 268 216 Z" fill="${b}"/>
+      <!-- Rear wheel -->
+      <circle cx="178" cy="302" r="58" fill="#080808" stroke="rgba(255,32,32,0.1)" stroke-width="1"/>
+      <circle cx="178" cy="302" r="49" fill="#0d0d0d"/>
+      <circle cx="178" cy="302" r="44" fill="none" stroke="rgba(255,32,32,0.35)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.18)" stroke-width="2.5" stroke-linecap="round" transform="translate(178,302)">
+        <line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
+        <line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/>
+        <line x1="-40" y1="-17" x2="40" y2="17"/><line x1="40" y1="-17" x2="-40" y2="17"/>
+        <line x1="-17" y1="-40" x2="17" y2="40"/><line x1="17" y1="-40" x2="-17" y2="40"/>
+      </g>
+      <circle cx="178" cy="302" r="16" fill="#111" stroke="rgba(255,32,32,0.5)" stroke-width="1.5"/>
+      <circle cx="178" cy="302" r="7" fill="${c}" opacity="0.4"/>
+      <!-- Front wheel -->
+      <circle cx="558" cy="302" r="58" fill="#080808" stroke="rgba(255,32,32,0.1)" stroke-width="1"/>
+      <circle cx="558" cy="302" r="49" fill="#0d0d0d"/>
+      <circle cx="558" cy="302" r="44" fill="none" stroke="rgba(255,32,32,0.35)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.18)" stroke-width="2.5" stroke-linecap="round" transform="translate(558,302)">
+        <line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
+        <line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/>
+        <line x1="-40" y1="-17" x2="40" y2="17"/><line x1="40" y1="-17" x2="-40" y2="17"/>
+        <line x1="-17" y1="-40" x2="17" y2="40"/><line x1="17" y1="-40" x2="-17" y2="40"/>
+      </g>
+      <circle cx="558" cy="302" r="16" fill="#111" stroke="rgba(255,32,32,0.5)" stroke-width="1.5"/>
+      <circle cx="558" cy="302" r="7" fill="${c}" opacity="0.4"/>
+      <!-- Side skirt -->
+      <path d="M138 272 L500 272 Q520 274 535 278 L540 282 L132 282 Q131 278 138 272 Z" fill="rgba(0,0,0,0.6)"/>
+    </svg>`;
+  }
+  if (car.id === 'golf') {
+    return `<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;padding:20px">
+      <defs>
+        <linearGradient id="fg${car.id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${b}"/><stop offset="100%" stop-color="${d}"/></linearGradient>
+        <radialGradient id="fglow${car.id}"><stop offset="0%" stop-color="${c}" stop-opacity="0.25"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      </defs>
+      <ellipse cx="350" cy="332" rx="280" ry="12" fill="url(#fglow${car.id})" opacity="0.5"/>
+      <!-- Golf 8 GTI compact hatchback body -->
+      <path d="M95 270 Q100 242 135 228 Q180 210 255 206 Q325 202 430 202 Q520 202 575 215 Q618 226 638 248 Q650 262 650 278 L95 278 Z" fill="url(#fg${car.id})"/>
+      <!-- Roof shorter -->
+      <path d="M255 206 Q300 178 380 168 Q440 162 490 165 Q530 168 545 182 Q555 194 550 210 L430 202 Q325 202 255 206 Z" fill="url(#fg${car.id})"/>
+      <!-- Windshield more upright -->
+      <path d="M260 204 Q310 176 385 168 Q442 162 492 165 Q528 169 542 184 L430 203 Q325 202 268 206 Z" fill="#0e1c2a" opacity="0.85"/>
+      <path d="M272 202 Q324 178 390 170 Q440 165 490 168" stroke="rgba(100,180,255,0.2)" stroke-width="1.5" fill="none"/>
+      <!-- C-pillar (hatch) -->
+      <path d="M542 183 Q550 195 548 212 L530 205 Q537 195 535 183 Z" fill="#0e1c2a" opacity="0.8"/>
+      <!-- Rear hatch window -->
+      <path d="M430 205 L540 204 Q546 208 546 216 L540 220 Q490 218 435 215 Z" fill="#0e1c2a" opacity="0.75"/>
+      <!-- A-pillar + front side glass -->
+      <path d="M268 206 L285 168 Q295 164 310 162 L310 206 Z" fill="#0e1c2a" opacity="0.75"/>
+      <!-- Side windows -->
+      <path d="M315 202 L430 202 L428 168 Q400 165 380 168 Q345 172 315 188 Z" fill="#0e1c2a" opacity="0.75"/>
+      <!-- Doors -->
+      <path d="M258 207 Q246 218 244 240 L248 278 Q258 280 285 278 L290 207 Z" fill="rgba(0,0,0,0.2)" stroke="rgba(58,143,255,0.15)" stroke-width="0.5"/>
+      <path d="M295 206 L440 205 L438 278 L290 278 Z" fill="rgba(0,0,0,0.1)" stroke="rgba(58,143,255,0.15)" stroke-width="0.5"/>
+      <path d="M445 205 L555 212 L552 278 L442 278 Z" fill="rgba(0,0,0,0.12)" stroke="rgba(58,143,255,0.15)" stroke-width="0.5"/>
+      <!-- Door handles -->
+      <rect x="330" y="242" width="28" height="5" rx="2.5" fill="rgba(255,255,255,0.15)"/>
+      <rect x="480" y="242" width="28" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>
+      <!-- Front bumper -->
+      <path d="M618 245 Q648 254 658 268 Q661 278 658 285 L618 285 Z" fill="url(#fg${car.id})"/>
+      <!-- Front grille honeycomb -->
+      <path d="M598 260 Q618 252 640 258 Q643 270 636 276 Q616 280 598 274 Z" fill="#0a0a0a" stroke="rgba(58,143,255,0.5)" stroke-width="1"/>
+      <path d="M602 262 Q618 256 637 262" stroke="rgba(58,143,255,0.3)" stroke-width="1" fill="none"/>
+      <path d="M601 268 Q618 263 637 268" stroke="rgba(58,143,255,0.3)" stroke-width="1" fill="none"/>
+      <!-- GTI front headlight with DRL -->
+      <path d="M586 240 Q610 235 630 244 Q633 254 628 258 Q608 260 586 252 Z" fill="#06101c" stroke="${c}" stroke-width="0.8"/>
+      <path d="M590 242 Q612 237 628 244" stroke="rgba(255,220,180,0.7)" stroke-width="1.5" fill="none"/>
+      <path d="M590 248 Q612 243 627 249" stroke="${c}" stroke-width="1.2" fill="none" opacity="0.8"/>
+      <!-- Front splitter -->
+      <path d="M596 282 L662 284 Q664 290 658 292 L594 290 Z" fill="#0a0a12"/>
+      <!-- Red GTI trim line -->
+      <path d="M106 265 L598 250 Q618 252 638 258" stroke="rgba(220,30,30,0.6)" stroke-width="1.5" fill="none"/>
+      <!-- Rear lights narrow -->
+      <path d="M96 252 L118 248 L120 266 L96 268 Z" fill="#05080c" stroke="${c}" stroke-width="0.8"/>
+      <path d="M98 250 Q110 246 119 252" stroke="${c}" stroke-width="2" fill="none" opacity="0.8"/>
+      <path d="M98 258 Q110 255 119 260" stroke="rgba(220,30,30,0.7)" stroke-width="1.5" fill="none" opacity="0.8"/>
+      <!-- Rear bumper -->
+      <path d="M95 278 L160 278 L158 290 Q125 294 96 290 Z" fill="#0a0a12"/>
+      <!-- Mirror -->
+      <path d="M252 217 Q244 215 238 219 L241 228 Q249 224 255 224 Z" fill="${b}"/>
+      <!-- Rear wheel -->
+      <circle cx="192" cy="308" r="54" fill="#080808" stroke="rgba(58,143,255,0.1)" stroke-width="1"/>
+      <circle cx="192" cy="308" r="46" fill="#0c0c0c"/>
+      <circle cx="192" cy="308" r="41" fill="none" stroke="rgba(58,143,255,0.4)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.2)" stroke-width="2.5" stroke-linecap="round" transform="translate(192,308)">
+        <line x1="0" y1="-41" x2="0" y2="41"/><line x1="-41" y1="0" x2="41" y2="0"/>
+        <line x1="-29" y1="-29" x2="29" y2="29"/><line x1="29" y1="-29" x2="-29" y2="29"/>
+        <line x1="-38" y1="-15" x2="38" y2="15"/><line x1="38" y1="-15" x2="-38" y2="15"/>
+      </g>
+      <circle cx="192" cy="308" r="15" fill="#111" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="192" cy="308" r="6" fill="${c}" opacity="0.5"/>
+      <!-- Front wheel -->
+      <circle cx="554" cy="308" r="54" fill="#080808" stroke="rgba(58,143,255,0.1)" stroke-width="1"/>
+      <circle cx="554" cy="308" r="46" fill="#0c0c0c"/>
+      <circle cx="554" cy="308" r="41" fill="none" stroke="rgba(58,143,255,0.4)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.2)" stroke-width="2.5" stroke-linecap="round" transform="translate(554,308)">
+        <line x1="0" y1="-41" x2="0" y2="41"/><line x1="-41" y1="0" x2="41" y2="0"/>
+        <line x1="-29" y1="-29" x2="29" y2="29"/><line x1="29" y1="-29" x2="-29" y2="29"/>
+        <line x1="-38" y1="-15" x2="38" y2="15"/><line x1="38" y1="-15" x2="-38" y2="15"/>
+      </g>
+      <circle cx="554" cy="308" r="15" fill="#111" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="554" cy="308" r="6" fill="${c}" opacity="0.5"/>
+      <!-- Side skirt -->
+      <path d="M150 274 L505 273 Q526 275 542 278 L545 284 L145 284 Q144 280 150 274 Z" fill="rgba(0,0,0,0.55)"/>
+      <!-- Red GTI skirt stripe -->
+      <path d="M152 275 L502 274" stroke="rgba(220,30,30,0.5)" stroke-width="1" fill="none"/>
+    </svg>`;
+  }
+  if (car.id === 'lambo') {
+    return `<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;padding:20px">
+      <defs>
+        <linearGradient id="fg${car.id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c}"/><stop offset="60%" stop-color="${b}"/><stop offset="100%" stop-color="${d}"/></linearGradient>
+        <radialGradient id="fglow${car.id}"><stop offset="0%" stop-color="${c}" stop-opacity="0.35"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      </defs>
+      <ellipse cx="350" cy="330" rx="285" ry="13" fill="url(#fglow${car.id})" opacity="0.6"/>
+      <!-- Lamborghini Huracán extreme wedge -->
+      <path d="M88 272 Q90 245 118 228 Q158 208 230 200 Q305 193 400 190 Q490 188 555 196 Q605 203 634 222 Q658 240 665 265 Q667 272 665 278 L88 278 Z" fill="url(#fg${car.id})"/>
+      <!-- Ultra-low roof -->
+      <path d="M238 200 Q295 168 380 158 Q445 150 508 154 Q548 158 565 174 Q572 185 568 200 L400 190 Q305 193 238 200 Z" fill="url(#fg${car.id})"/>
+      <!-- Windshield very raked -->
+      <path d="M242 199 Q300 168 384 158 Q447 151 508 155 Q546 159 562 175 L400 191 Q305 194 248 202 Z" fill="#0a1510" opacity="0.88"/>
+      <path d="M255 198 Q315 170 390 160 Q448 153 508 157" stroke="rgba(180,255,100,0.15)" stroke-width="1.5" fill="none"/>
+      <!-- Engine cover mid-rear dramatic -->
+      <path d="M158 222 Q180 212 210 208 L215 222 Q190 226 165 234 Z" fill="rgba(0,0,0,0.35)"/>
+      <path d="M158 228 L210 218" stroke="rgba(230,200,0,0.3)" stroke-width="0.8" fill="none"/>
+      <!-- Y-spoke door lines angular -->
+      <path d="M248 202 Q238 214 232 240 L235 278 L268 278 L268 204 Z" fill="rgba(0,0,0,0.18)" stroke="rgba(230,200,0,0.2)" stroke-width="0.5"/>
+      <path d="M272 202 L540 196 L538 278 L268 278 Z" fill="rgba(0,0,0,0.08)" stroke="rgba(230,200,0,0.15)" stroke-width="0.5"/>
+      <!-- Door handle -->
+      <rect x="360" y="236" width="30" height="5" rx="2.5" fill="rgba(255,255,255,0.1)"/>
+      <!-- Air intakes on side aggressive -->
+      <path d="M442 210 Q460 205 478 208 Q476 222 460 225 Q442 222 442 210 Z" fill="#0a0a05" stroke="rgba(230,200,0,0.5)" stroke-width="1"/>
+      <path d="M444 213 Q461 209 476 212" stroke="rgba(230,200,0,0.4)" stroke-width="0.8" fill="none"/>
+      <!-- Front nose aggressive pointed -->
+      <path d="M632 228 Q660 242 672 262 Q676 272 672 280 L632 280 Z" fill="url(#fg${car.id})"/>
+      <!-- Front splitter massive -->
+      <path d="M635 278 L690 280 Q696 286 688 290 L634 288 Z" fill="#050505"/>
+      <path d="M638 282 L690 284" stroke="rgba(230,200,0,0.3)" stroke-width="0.8" fill="none"/>
+      <!-- Canards -->
+      <path d="M628 258 L650 248 L655 256 L633 265 Z" fill="${d}" stroke="rgba(230,200,0,0.3)" stroke-width="0.5"/>
+      <!-- Headlight angular -->
+      <path d="M636 232 Q657 226 670 236 Q672 248 665 252 Q646 254 634 244 Z" fill="#060e08" stroke="${c}" stroke-width="0.8"/>
+      <path d="M639 234 Q658 228 669 237" stroke="rgba(255,240,180,0.7)" stroke-width="1.5" fill="none"/>
+      <path d="M637 240 Q656 235 668 242" stroke="${c}" stroke-width="1.2" fill="none" opacity="0.9"/>
+      <!-- Rear hexagonal light -->
+      <polygon points="95,252 115,246 120,260 115,268 95,268 90,260" fill="#060805" stroke="${c}" stroke-width="0.8"/>
+      <path d="M96 252 L114 247" stroke="${c}" stroke-width="2" fill="none" opacity="0.9"/>
+      <!-- Rear diffuser angular fins -->
+      <path d="M88 278 L158 278 L155 294 Q120 297 90 293 Z" fill="#050505"/>
+      <line x1="105" y1="280" x2="102" y2="292" stroke="rgba(230,200,0,0.3)" stroke-width="0.8"/>
+      <line x1="120" y1="280" x2="117" y2="292" stroke="rgba(230,200,0,0.3)" stroke-width="0.8"/>
+      <line x1="135" y1="279" x2="132" y2="291" stroke="rgba(230,200,0,0.3)" stroke-width="0.8"/>
+      <!-- Rear active wing -->
+      <rect x="92" y="205" width="125" height="6" rx="1" fill="${b}" stroke="rgba(230,200,0,0.3)" stroke-width="0.5"/>
+      <rect x="96" y="198" width="6" height="14" rx="1" fill="${d}"/>
+      <rect x="208" y="198" width="6" height="14" rx="1" fill="${d}"/>
+      <!-- Mirror sharp -->
+      <path d="M245 212 Q237 210 230 214 L233 223 Q241 219 248 219 Z" fill="${b}"/>
+      <!-- Rear wheel wide -->
+      <circle cx="182" cy="308" r="60" fill="#080808" stroke="rgba(230,200,0,0.1)" stroke-width="1"/>
+      <circle cx="182" cy="308" r="51" fill="#0c0c0a"/>
+      <circle cx="182" cy="308" r="46" fill="none" stroke="rgba(230,200,0,0.4)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.18)" stroke-width="3" stroke-linecap="round" transform="translate(182,308)">
+        <line x1="0" y1="-46" x2="0" y2="46"/><line x1="-46" y1="0" x2="46" y2="0"/>
+        <line x1="-33" y1="-33" x2="33" y2="33"/><line x1="33" y1="-33" x2="-33" y2="33"/>
+        <line x1="-42" y1="-18" x2="42" y2="18"/><line x1="42" y1="-18" x2="-42" y2="18"/>
+        <line x1="-18" y1="-42" x2="18" y2="42"/><line x1="18" y1="-42" x2="-18" y2="42"/>
+      </g>
+      <circle cx="182" cy="308" r="17" fill="#111" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="182" cy="308" r="7" fill="${c}" opacity="0.6"/>
+      <!-- Front wheel -->
+      <circle cx="556" cy="308" r="60" fill="#080808" stroke="rgba(230,200,0,0.1)" stroke-width="1"/>
+      <circle cx="556" cy="308" r="51" fill="#0c0c0a"/>
+      <circle cx="556" cy="308" r="46" fill="none" stroke="rgba(230,200,0,0.4)" stroke-width="1"/>
+      <g stroke="rgba(180,180,180,0.18)" stroke-width="3" stroke-linecap="round" transform="translate(556,308)">
+        <line x1="0" y1="-46" x2="0" y2="46"/><line x1="-46" y1="0" x2="46" y2="0"/>
+        <line x1="-33" y1="-33" x2="33" y2="33"/><line x1="33" y1="-33" x2="-33" y2="33"/>
+        <line x1="-42" y1="-18" x2="42" y2="18"/><line x1="42" y1="-18" x2="-42" y2="18"/>
+        <line x1="-18" y1="-42" x2="18" y2="42"/><line x1="18" y1="-42" x2="-18" y2="42"/>
+      </g>
+      <circle cx="556" cy="308" r="17" fill="#111" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="556" cy="308" r="7" fill="${c}" opacity="0.6"/>
+      <!-- Side skirt angular -->
+      <path d="M142 274 L510 272 Q534 273 548 278 L550 286 L138 286 Q136 281 142 274 Z" fill="rgba(0,0,0,0.65)"/>
+      <path d="M144 278 L508 276" stroke="rgba(230,200,0,0.25)" stroke-width="1" fill="none"/>
+    </svg>`;
+  }
+  // Porsche default
+  return `<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;padding:20px">
+    <defs>
+      <linearGradient id="fg${car.id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c}"/><stop offset="50%" stop-color="${b}"/><stop offset="100%" stop-color="${d}"/></linearGradient>
+      <radialGradient id="fglow${car.id}"><stop offset="0%" stop-color="${c}" stop-opacity="0.3"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    </defs>
+    <ellipse cx="350" cy="330" rx="278" ry="13" fill="url(#fglow${car.id})" opacity="0.5"/>
+    <!-- Porsche 911 classic shape -->
+    <path d="M92 272 Q96 245 128 228 Q170 208 248 202 Q318 196 405 194 Q490 192 548 200 Q595 208 624 228 Q648 246 656 268 Q658 275 655 280 L92 280 Z" fill="url(#fg${car.id})"/>
+    <!-- Roof flowing -->
+    <path d="M248 202 Q300 172 382 162 Q444 155 500 158 Q540 162 558 178 Q565 190 560 206 L405 194 Q318 196 248 202 Z" fill="url(#fg${car.id})"/>
+    <!-- Windshield -->
+    <path d="M252 200 Q308 170 386 161 Q447 154 502 158 Q540 163 555 180 L405 195 Q318 197 258 204 Z" fill="#0a1520" opacity="0.85"/>
+    <path d="M265 199 Q322 172 390 163 Q448 157 500 160" stroke="rgba(100,190,255,0.18)" stroke-width="1.5" fill="none"/>
+    <!-- Classic 911 rear engine hump -->
+    <path d="M155 222 Q178 212 206 208 L210 224 Q185 230 162 238 Z" fill="rgba(0,0,0,0.3)"/>
+    <!-- Doors -->
+    <path d="M256 202 Q244 214 240 238 L244 280 L275 280 L275 204 Z" fill="rgba(0,0,0,0.18)" stroke="rgba(255,184,0,0.2)" stroke-width="0.5"/>
+    <path d="M280 202 L540 198 L538 280 L275 280 Z" fill="rgba(0,0,0,0.08)" stroke="rgba(255,184,0,0.15)" stroke-width="0.5"/>
+    <!-- Door handle -->
+    <rect x="360" y="238" width="28" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>
+    <!-- Front bumper -->
+    <path d="M618 236 Q646 250 655 268 Q658 278 655 284 L618 284 Z" fill="url(#fg${car.id})"/>
+    <!-- Frunk/hood line -->
+    <path d="M555 198 Q590 204 620 222 Q640 234 648 252" stroke="rgba(255,184,0,0.2)" stroke-width="0.5" fill="none"/>
+    <!-- Front intake -->
+    <path d="M605 260 Q625 252 648 258 Q650 270 642 276 Q622 280 604 274 Z" fill="#080808" stroke="rgba(255,184,0,0.4)" stroke-width="0.8"/>
+    <path d="M608 262 Q626 256 646 261" stroke="rgba(255,184,0,0.3)" stroke-width="1" fill="none"/>
+    <!-- Headlight round-ish Porsche -->
+    <ellipse cx="632" cy="248" rx="18" ry="12" fill="#060e16" stroke="${c}" stroke-width="0.8"/>
+    <ellipse cx="632" cy="247" rx="14" ry="9" fill="#0a1828" opacity="0.6"/>
+    <path d="M618 244 Q632 240 646 246" stroke="rgba(255,240,180,0.6)" stroke-width="1.5" fill="none"/>
+    <circle cx="632" cy="248" r="5" fill="${c}" opacity="0.2"/>
+    <!-- Rear round taillights -->
+    <circle cx="112" cy="258" r="14" fill="#06040a" stroke="${c}" stroke-width="1"/>
+    <circle cx="112" cy="258" r="10" fill="#0a0612" opacity="0.5"/>
+    <circle cx="112" cy="258" r="6" fill="${c}" opacity="0.6"/>
+    <!-- Rear bumper -->
+    <path d="M92 280 L155 280 L152 294 Q122 297 94 293 Z" fill="#0a0a0a"/>
+    <!-- Rear spoiler -->
+    <rect x="94" y="208" width="102" height="5" rx="1.5" fill="${b}" stroke="rgba(255,184,0,0.3)" stroke-width="0.5"/>
+    <rect x="98" y="202" width="5" height="12" rx="1" fill="${d}"/>
+    <rect x="187" y="202" width="5" height="12" rx="1" fill="${d}"/>
+    <!-- Mirror -->
+    <path d="M248 212 Q240 210 234 214 L237 223 Q245 219 252 219 Z" fill="${b}"/>
+    <!-- Rear wheel classic wide -->
+    <circle cx="186" cy="310" r="58" fill="#080808" stroke="rgba(255,184,0,0.1)" stroke-width="1"/>
+    <circle cx="186" cy="310" r="49" fill="#0c0c0c"/>
+    <circle cx="186" cy="310" r="44" fill="none" stroke="rgba(255,184,0,0.4)" stroke-width="1"/>
+    <g stroke="rgba(180,180,180,0.2)" stroke-width="2.5" stroke-linecap="round" transform="translate(186,310)">
+      <line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
+      <line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/>
+      <line x1="-41" y1="-17" x2="41" y2="17"/><line x1="41" y1="-17" x2="-41" y2="17"/>
+      <line x1="-17" y1="-41" x2="17" y2="41"/><line x1="17" y1="-41" x2="-17" y2="41"/>
+    </g>
+    <circle cx="186" cy="310" r="16" fill="#111" stroke="${c}" stroke-width="1.5"/>
+    <circle cx="186" cy="310" r="7" fill="${c}" opacity="0.4"/>
+    <!-- Front wheel -->
+    <circle cx="552" cy="310" r="58" fill="#080808" stroke="rgba(255,184,0,0.1)" stroke-width="1"/>
+    <circle cx="552" cy="310" r="49" fill="#0c0c0c"/>
+    <circle cx="552" cy="310" r="44" fill="none" stroke="rgba(255,184,0,0.4)" stroke-width="1"/>
+    <g stroke="rgba(180,180,180,0.2)" stroke-width="2.5" stroke-linecap="round" transform="translate(552,310)">
+      <line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
+      <line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/>
+      <line x1="-41" y1="-17" x2="41" y2="17"/><line x1="41" y1="-17" x2="-41" y2="17"/>
+      <line x1="-17" y1="-41" x2="17" y2="41"/><line x1="17" y1="-41" x2="-17" y2="41"/>
+    </g>
+    <circle cx="552" cy="310" r="16" fill="#111" stroke="${c}" stroke-width="1.5"/>
+    <circle cx="552" cy="310" r="7" fill="${c}" opacity="0.4"/>
+    <!-- Side skirt -->
+    <path d="M146 276 L500 274 Q522 276 538 280 L540 286 L142 286 Q140 282 146 276 Z" fill="rgba(0,0,0,0.6)"/>
+  </svg>`;
+}
+
+function renderCars() {
+  const grid = document.getElementById('cars-grid');
+  grid.innerHTML = CARS.map((car, i) => `
+    <div class="car-card${car.featured?' featured':''}" onclick="openModal('${car.id}')" style="animation-delay:${i*0.1}s">
+      <div class="car-card-bg" style="background:${car.bgColor}">
+        ${makeSVG(car)}
+      </div>
+      <div class="car-accent-line" style="background:${car.accentColor}"></div>
+      <div class="card-num">0${i+1}</div>
+      <div class="card-tag" style="border-color:${car.accentColor};color:${car.accentColor}">${car.tag}</div>
+      <div class="car-info">
+        <div class="car-brand" style="color:${car.accentColor}">${car.brand}</div>
+        <div class="car-name">${car.model}</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-val" style="color:${car.accentColor}">${car.specs.cv}</div><div class="spec-unit">CV</div><div class="spec-label">Potência</div></div>
+          <div class="spec"><div class="spec-val" style="color:${car.accentColor}">${car.specs.accel}</div><div class="spec-unit">0–100</div><div class="spec-label">Aceleração</div></div>
+          <div class="spec"><div class="spec-val" style="color:${car.accentColor}">${car.specs.vmax}</div><div class="spec-unit">VEL. MÁX</div><div class="spec-label">Velocidade</div></div>
+        </div>
+        <div class="car-price">${car.price}</div>
+        <button class="car-btn">Ver Detalhes <span class="car-btn-arrow">→</span></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── COMPARE TABLE ──
+function renderCompare() {
+  const rows = [
+    {label:'Motor',       vals:['4.0L Flat-6','V8 PHEV','2.0L TSI','5.2L V10']},
+    {label:'Potência',    vals:['525 cv','1.000 cv','300 cv','640 cv'], best:1},
+    {label:'0–100 km/h',  vals:['3.2 s','2.5 s','5.6 s','3.0 s'], best:1},
+    {label:'Vel. Máxima', vals:['296 km/h','340 km/h','250 km/h','310 km/h'], best:1},
+    {label:'Cilindros',   vals:['6','8+3e','4','10']},
+    {label:'Câmbio',      vals:['PDK 7v','DKG 8v','DSG 6v','LDF 7v']},
+    {label:'Tração',      vals:['Traseira','AWD','Dianteira','AWD']},
+    {label:'Preço',       vals:['R$ 2,89M','R$ 5,40M','R$ 420K','R$ 4,15M']},
+  ];
+  const table = document.getElementById('compare-table');
+  table.innerHTML = `<thead><tr>
+    <th>Especificação</th>
+    ${CARS.map(c=>`<th class="car-col" style="color:${c.accentColor}">${c.model.split(' ')[0]} <span style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--muted);font-weight:400">${c.model.split(' ').slice(1).join(' ')}</span></th>`).join('')}
+  </tr></thead><tbody>
+    ${rows.map(row=>`<tr>
+      <td style="color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase">${row.label}</td>
+      ${row.vals.map((v,i)=>`<td class="${row.best===i?'best':i===0?'highlight':''}">${v}</td>`).join('')}
+    </tr>`).join('')}
+  </tbody>`;
+}
+
+// ── MODAL ──
+function openModal(id) {
+  const car = CARS.find(c=>c.id===id);
+  document.getElementById('modal-brand').textContent = car.brand;
+  document.getElementById('modal-name').textContent = car.model;
+  document.getElementById('modal-desc').textContent = car.desc;
+  document.getElementById('modal-price').textContent = car.price;
+  document.getElementById('modal-visual').style.background = car.bgColor;
+  document.getElementById('modal-visual').innerHTML = makeSVG(car);
+  document.getElementById('modal-specs').innerHTML = car.modalSpecs.map(s=>`
+    <div class="ms">
+      <div class="ms-val" style="color:${car.accentColor}">${s.v}</div>
+      <div class="ms-unit">${s.u}</div>
+      <div class="ms-label">${s.l}</div>
+    </div>
+  `).join('');
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ── MARQUEE ──
+const MARQUEE_ITEMS=['Porsche 911 GT3 RS','Ferrari SF90 Stradale','Golf GTI Clubsport 45','Lamborghini Huracán STO','525 CV','1.000 CV','0–100 em 2.5s','Velocidade pura','Engenharia extrema','Performance sem limites'];
+const track = document.getElementById('marquee-track');
+[...MARQUEE_ITEMS,...MARQUEE_ITEMS].forEach(item=>{
+  const el=document.createElement('div');el.className='marquee-item';
+  el.innerHTML=`<span class="marquee-sep">◆</span>${item}`;
+  track.appendChild(el);
+});
+
+// ── CURSOR ──
+const curCross=document.getElementById('cur-cross');
+const curRing=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function animCur(){
+  curCross.style.left=mx+'px';curCross.style.top=my+'px';
+  rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;
+  curRing.style.left=rx+'px';curRing.style.top=ry+'px';
+  requestAnimationFrame(animCur);
+}
+animCur();
+document.querySelectorAll('a,button,.car-card,.spec-block,.compare-table tr').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ── TOAST ──
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ── HUD CLOCK ──
+function updateHUD(){
+  const now=new Date();
+  const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('hud-s1').textContent='SYS // '+t;
+}
+setInterval(updateHUD,1000);
+
+// ── INIT ──
+renderCars();
+renderCompare();
+</script>
+</body>
+</html>
